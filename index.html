@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>码冢 · Code Graveyard</title>
+<meta name="theme-color" content="#f2efe6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f2efe6'/%3E%3Cpath d='M8 27V14a8 8 0 0 1 16 0v13z' fill='%2338362e'/%3E%3Crect x='14' y='9' width='4' height='10' fill='%23f2efe6'/%3E%3Crect x='11' y='12' width='10' height='4' fill='%23f2efe6'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f2efe6;
+    --panel: #fdfbf5;
+    --panel-hover: #ffffff;
+    --stone: #38362e;
+    --stone-bright: #1a1915;
+    --stone-dim: #6b6656;
+    --stone-faint: #9a947f;
+    --line: #e2dbc9;
+    --line-bright: #c8bfa6;
+    --grass: #96a271;
+    --grass-hover: #7d8a5b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    background-image: linear-gradient(180deg, #f8f5ee 0%, #f2efe6 45%, #ece7da 100%);
+    background-attachment: fixed;
+    color: var(--stone);
+    font-family: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", Georgia, serif;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+  [hidden] { display: none !important; }
+  button, input, select, textarea { font-family: inherit; color: inherit; border-radius: 0; }
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 24px 100px;
+  }
+
+  /* 顶部：站名与统计条 */
+  .site-header {
+    border-bottom: 1px solid var(--line);
+    padding: 30px 0 18px;
+    margin-bottom: 4px;
+  }
+  .masthead {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .site-name {
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: 600;
+    letter-spacing: 10px;
+    color: var(--stone-bright);
+    cursor: pointer;
+  }
+  .seal {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
+    background: #9c3d32;
+    color: #fdfbf5;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0;
+    margin-right: 12px;
+    vertical-align: 6px;
+    border-radius: 2px;
+  }
+  .site-sub {
+    color: var(--stone-faint);
+    font-size: .78rem;
+    letter-spacing: 3px;
+  }
+  /* 顶部四格统计数字卡 */
+  .stats-bar {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .stat-card {
+    border: 1px solid #e2dbc9;
+    box-shadow: 0 1px 2px rgba(90, 80, 55, .04);
+    background: var(--panel);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .stat-num {
+    font-size: 1.5rem;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--stone-bright);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-label {
+    font-size: .74rem;
+    letter-spacing: 1px;
+    color: var(--stone-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 首屏大字 */
+  .home-headline {
+    margin: 22px 0 0;
+    font-size: 1.05rem;
+    letter-spacing: 2px;
+    line-height: 1.6;
+    color: var(--stone);
+  }
+  .headline-num {
+    font-family: Georgia, "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 1px;
+    color: var(--stone-bright);
+    padding: 0 4px;
+  }
+
+  /* 通用输入与按钮 */
+  input[type="text"], input[type="date"], select, textarea {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid var(--line-bright);
+    color: var(--stone);
+    padding: 9px 12px;
+    font-size: .92rem;
+    letter-spacing: .5px;
+    outline: none;
+  }
+  input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+    border-color: var(--stone-dim);
+  }
+  textarea { resize: vertical; line-height: 1.7; }
+  select { cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible,
+  textarea:focus-visible, .tomb:focus-visible {
+    outline: 1px solid var(--stone-dim);
+    outline-offset: 2px;
+  }
+  .btn {
+    background: transparent;
+    border: 1px solid var(--line-bright);
+    color: var(--stone);
+    padding: 9px 18px;
+    font-size: .9rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .btn:hover { background: #eee8d8; border-color: var(--stone-dim); color: var(--stone-bright); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-primary { background: var(--stone); border-color: var(--stone); color: var(--bg); }
+  .btn-primary:hover { background: var(--stone-bright); border-color: var(--stone-bright); color: var(--bg); }
+  .link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--stone-dim);
+    font-size: .86rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .link-btn:hover { color: var(--stone-bright); }
+  .nav-link { margin-left: auto; }
+
+  /* 搜索与葬区筛选 */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 18px 0 10px;
+  }
+  .search-input {
+    width: 300px;
+    max-width: 100%;
+    background: #ffffff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='4.4' fill='none' stroke='%239a947f' stroke-width='1.4'/%3E%3Cpath d='M10.6 10.6L14 14' stroke='%239a947f' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 11px center;
+    background-size: 15px 15px;
+    padding-left: 34px;
+    border: 1px solid var(--line-bright);
+    color: var(--stone);
+    padding: 8px 12px;
+    font-size: .9rem;
+    letter-spacing: .5px;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .search-input::placeholder { color: var(--stone-faint); }
+  .search-input:focus { border-color: var(--stone-dim); }
+  .zone-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .zone-btn {
+    background: transparent;
+    border: 1px solid var(--line-bright);
+    color: var(--stone-dim);
+    padding: 8px 14px;
+    font-size: .85rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .zone-btn:hover { border-color: var(--stone-dim); color: var(--stone-bright); }
+  .zone-btn.active {
+    background: var(--stone);
+    border-color: var(--stone);
+    color: var(--bg);
+  }
+
+  /* 错误提示与状态文本 */
+  .notice {
+    margin: 10px 0 0;
+    padding: 10px 14px;
+    border: 1px solid #d9a89d;
+    background: #fbeeea;
+    color: #8f3b30;
+    font-size: .88rem;
+    letter-spacing: .5px;
+  }
+
+  /* 服务未启动引导卡 */
+  .offline-guide {
+    margin: 18px 0 0;
+    padding: 20px 22px;
+    background: var(--panel);
+    border: 1px solid var(--line-bright);
+    border-top: 3px solid var(--stone-dim);
+  }
+  .offline-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .offline-badge {
+    background: var(--stone);
+    color: var(--bg);
+    font-size: .76rem;
+    letter-spacing: 2px;
+    padding: 2px 9px;
+    white-space: nowrap;
+  }
+  .offline-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 4px;
+    color: var(--stone-bright);
+  }
+  .offline-desc {
+    margin: 0 0 12px;
+    font-size: .88rem;
+    letter-spacing: .5px;
+    color: var(--stone-dim);
+  }
+  .offline-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .offline-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+  }
+  .step-no {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    background: var(--line-bright);
+    color: var(--stone-bright);
+    font-size: .76rem;
+    letter-spacing: 0;
+  }
+  .step-code {
+    flex: 1;
+    min-width: 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: .86rem;
+    letter-spacing: .5px;
+    color: var(--stone);
+    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
+  .step-copy {
+    flex: 0 0 auto;
+    padding: 5px 12px;
+    font-size: .78rem;
+    letter-spacing: 1px;
+  }
+  .offline-retry {
+    margin: 12px 0 0;
+    font-size: .8rem;
+    letter-spacing: 1px;
+    color: var(--stone-faint);
+  }
+  .loading, .empty-result {
+    color: var(--stone-faint);
+    font-size: .9rem;
+    letter-spacing: 1px;
+    padding: 36px 0;
+    text-align: center;
+    margin: 0;
+  }
+
+  /* 葬区分组 */
+  .zone-group { margin-top: 34px; }
+  .zone-head::before {
+    content: "";
+    width: 4px;
+    height: 1.05em;
+    background: var(--grass);
+    align-self: center;
+  }
+  /* 四个葬区各一套色调，扫过去能分出地块 */
+  .zone-group[data-zone="NEW"] .zone-head::before { background: #c9a227; }
+  .zone-group[data-zone="YOUNG"] .zone-head::before { background: #6f97a8; }
+  .zone-group[data-zone="LONG"] .zone-head::before { background: #5f8a54; }
+  .zone-group[data-zone="FOSSIL"] .zone-head::before { background: #8a5a3c; }
+  .zone-group[data-zone="NEW"] .zone-title { color: #7d6620; }
+  .zone-group[data-zone="YOUNG"] .zone-title { color: #456878; }
+  .zone-group[data-zone="LONG"] .zone-title { color: #44653c; }
+  .zone-group[data-zone="FOSSIL"] .zone-title { color: #6b4128; }
+  /* 新坟区碑多而小，排得更密，像一片碑林 */
+  .zone-group[data-zone="NEW"] .tomb-grid {
+    grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+    gap: 14px;
+  }
+  .zone-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+  .zone-title {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: 6px;
+    color: var(--stone-bright);
+  }
+  .zone-motto {
+    color: var(--stone-dim);
+    font-size: .82rem;
+    letter-spacing: 2px;
+  }
+  .zone-count {
+    margin-left: auto;
+    color: var(--stone-faint);
+    font-size: .8rem;
+    letter-spacing: 1px;
+  }
+  .zone-empty {
+    margin: 0;
+    padding: 18px;
+    border: 1px dashed var(--line);
+    color: var(--stone-faint);
+    font-size: .85rem;
+    letter-spacing: 1px;
+    text-align: center;
+  }
+
+  /* 墓碑网格 */
+  .tomb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+  }
+  @keyframes tombIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  .tomb {
+    animation: tombIn .4s ease backwards;
+    background: var(--panel);
+    box-shadow: 0 1px 2px rgba(90, 80, 55, .05), 0 8px 18px rgba(90, 80, 55, .06);
+    border: 1px solid #e2dbc9;
+    border-top: 3px solid var(--line-bright);
+    border-bottom: 6px solid var(--grass);
+    border-radius: 54px 54px 0 0;
+    overflow: hidden;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer;
+    transform: translateY(var(--drop, 0px)) rotate(var(--tilt, 0deg));
+    transition: transform .18s ease, box-shadow .18s ease, background .15s, border-color .15s, color .15s;
+  }
+  .tomb:hover {
+    transform: translateY(calc(var(--drop, 0px) - 5px)) rotate(var(--tilt, 0deg));
+    box-shadow: 0 2px 4px rgba(90, 80, 55, .07), 0 14px 26px rgba(90, 80, 55, .10);
+    background: var(--panel-hover);
+    border-color: #b8ae94;
+    border-bottom-color: var(--grass-hover);
+    color: var(--stone-bright);
+  }
+  .tomb.just-buried {
+    background: #f6f0d6;
+    border-color: var(--stone);
+    border-bottom-color: var(--grass-hover);
+  }
+  /* 按寿命分三档：短命小碑、中等碑、长寿大碑 */
+  .tomb-sm { padding: 10px 10px 12px; }
+  .tomb-sm .tomb-name { font-size: 1rem; }
+  .tomb-name.name-long { font-size: .82em; letter-spacing: 1px; }
+  .tomb-name.name-xlong { font-size: .72em; letter-spacing: 0; }
+  .tomb-md { padding: 14px 12px 16px; }
+  .tomb-md .tomb-name { font-size: 1.2rem; }
+  .tomb-lg { padding: 22px 20px 24px; border-radius: 70px 70px 0 0; }
+  .tomb-lg .tomb-main { flex-direction: column; gap: 8px; }
+  .tomb-lg .tomb-name-wrap {
+    min-height: 0;
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0 0 7px;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .tomb-lg .tomb-name {
+    writing-mode: horizontal-tb;
+    font-size: 1.55rem;
+    letter-spacing: 5px;
+    max-height: none;
+  }
+  .tomb-lg .tomb-meta { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .tomb-lg .tomb-epitaph { font-size: 1rem; line-height: 1.8; }
+  .tomb-main {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .tomb-name-wrap {
+    min-height: 112px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 8px 2px 4px;
+    border-right: 1px solid var(--line);
+  }
+  .tomb-name {
+    margin: 0;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    line-height: 1.25;
+    color: var(--stone-bright);
+    max-height: 124px;
+  }
+  .tomb-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: .78rem;
+    color: var(--stone-dim);
+    letter-spacing: .5px;
+    padding-top: 2px;
+    min-width: 0;
+  }
+  .tomb-dates {
+    display: block;
+    width: 100%;
+    color: #6b6656;
+    font-size: .74rem;
+    letter-spacing: .3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tomb-days {
+    color: var(--stone-dim);
+    font-size: .76rem;
+    letter-spacing: .5px;
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+  }
+  .tomb-days b {
+    font-size: 1.55rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--stone-bright);
+    font-variant-numeric: tabular-nums;
+  }
+  .tomb-cause {
+    align-self: flex-start;
+    display: inline-block;
+    margin-top: 2px;
+    padding: 1px 7px;
+    border: 1px solid var(--line-bright);
+    font-size: .7rem;
+    letter-spacing: 1px;
+    color: #5b5645;
+    background: #f2eee2;
+    white-space: nowrap;
+  }
+  /* 十一种死因各给一个低饱和色签，扫一眼就能分门别类 */
+  .cause-ENV_CHANGE      { background: #e6eef4; border-color: #bfd3e3; color: #3c5b74; }
+  .cause-ENV_SETUP       { background: #f6ebdd; border-color: #e3cdb0; color: #7a5a33; }
+  .cause-GOT_STRONGER    { background: #e7f0e4; border-color: #c4d9bd; color: #47653f; }
+  .cause-LOST_INTEREST   { background: #eeeafa; border-color: #d5ccec; color: #5b4c86; }
+  .cause-TEACHER_CHANGED { background: #f7f0d8; border-color: #e2d3a4; color: #7a6528; }
+  .cause-IT_RUNS         { background: #e3f0ee; border-color: #bfdcd7; color: #35655e; }
+  .cause-COMPILES_OK     { background: #f7e9ea; border-color: #e6c3c6; color: #85454b; }
+  .cause-OVERWRITTEN     { background: #ecebe6; border-color: #d5d3ca; color: #5f5c50; }
+  .cause-DEADLINE_PASSED { background: #f2e6e0; border-color: #ddc3b8; color: #7a4b3a; }
+  .cause-FORGOTTEN       { background: #eaedf1; border-color: #cbd2db; color: #55606c; }
+  .cause-UNKNOWN         { background: #efeaf2; border-color: #d8cee0; color: #63506f; }
+  .tomb-epitaph {
+    margin: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+    font-size: .9rem;
+    letter-spacing: 1px;
+    color: inherit;
+  }
+  .tomb-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: .75rem;
+    color: var(--stone-faint);
+    letter-spacing: .5px;
+  }
+  .tomb-tech {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.35;
+    min-width: 0;
+  }
+  .tomb-flowers { color: #5b5645; white-space: nowrap; }
+
+  /* 视图通用头部 */
+  .view-head {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    border-bottom: 1px solid var(--line);
+    padding: 22px 0 12px;
+    margin-top: 10px;
+  }
+  .view-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 5px;
+    color: var(--stone-bright);
+  }
+
+  /* 从文件夹批量导入 */
+  .import-box {
+    max-width: 760px;
+    margin: 18px 0 26px;
+    padding: 16px 18px;
+    border: 1px solid var(--line-bright);
+    border-left: 4px solid var(--grass);
+    background: var(--panel);
+  }
+  .import-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .import-title { margin: 0; font-size: 1rem; letter-spacing: 2px; color: var(--stone-bright); }
+  .import-hint { font-size: .78rem; color: var(--stone-faint); letter-spacing: .5px; }
+  .import-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .import-status { font-size: .82rem; color: var(--stone-dim); letter-spacing: .5px; }
+  .import-panel { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .import-list {
+    display: flex; flex-direction: column; gap: 6px;
+    max-height: 340px; overflow-y: auto; padding-right: 4px;
+  }
+  .import-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 10px; border: 1px solid var(--line); background: #fff;
+  }
+  .import-item input[type="checkbox"] { flex: 0 0 auto; accent-color: #9c3d32; }
+  .import-name { flex: 1 1 auto; min-width: 0; font-size: .92rem; color: var(--stone-bright);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .import-days { flex: 0 0 auto; font-size: .82rem; color: var(--stone-dim); font-variant-numeric: tabular-nums; }
+  .import-tech { flex: 0 0 auto; font-size: .72rem; color: #5b5645; background: #f2eee2;
+    border: 1px solid var(--line-bright); padding: 1px 6px; white-space: nowrap; }
+  .import-foot { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+  .import-check { display: flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--stone-dim); }
+
+  /* 下葬视图表单 */
+  .burial-form { max-width: 760px; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field-wide { grid-column: 1 / -1; }
+  .field-label {
+    font-size: .8rem;
+    letter-spacing: 2px;
+    color: var(--stone-dim);
+  }
+  .field-label em {
+    font-style: normal;
+    font-size: .72rem;
+    letter-spacing: 1px;
+    color: #9a6b3f;
+    margin-left: 4px;
+  }
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .draft-section {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    background: #f1ece0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .draft-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+  }
+  .draft-title {
+    margin: 0;
+    font-size: .95rem;
+    font-weight: 600;
+    letter-spacing: 4px;
+    color: var(--stone-bright);
+  }
+  .source-badge {
+    font-size: .74rem;
+    letter-spacing: 2px;
+    padding: 2px 8px;
+    background: var(--stone-dim);
+    color: var(--bg);
+  }
+
+  /* 墓碑详情 */
+  #detail-content { max-width: 760px; }
+  .detail-slab {
+    margin-top: 22px;
+    padding: 26px 28px;
+    background: var(--panel);
+    border: 1px solid #e2dbc9;
+    border-top: 4px solid var(--line-bright);
+  }
+  .detail-slab-top {
+    display: flex;
+    gap: 26px;
+    align-items: flex-start;
+  }
+  .detail-name {
+    margin: 0;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 1.8rem;
+    font-weight: 600;
+    letter-spacing: 6px;
+    line-height: 1.25;
+    color: var(--stone-bright);
+    max-height: 190px;
+  }
+  .detail-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 4px;
+    font-size: .9rem;
+    letter-spacing: 1px;
+    color: var(--stone-dim);
+  }
+  .detail-epitaph {
+    margin: 22px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 1.05rem;
+    letter-spacing: 2px;
+    color: var(--stone-bright);
+  }
+  .detail-flowers {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .detail-flower-count { font-size: 1.05rem; letter-spacing: 1px; }
+  .detail-block { margin-top: 26px; }
+  .detail-block-title {
+    margin: 0 0 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    font-size: .95rem;
+    font-weight: 600;
+    letter-spacing: 4px;
+    color: var(--stone-bright);
+  }
+  .detail-visits {
+    font-size: .78rem;
+    font-weight: 400;
+    letter-spacing: 1px;
+    color: var(--stone-faint);
+  }
+  .detail-eulogy {
+    margin: 0;
+    line-height: 2;
+    letter-spacing: 1px;
+    color: var(--stone);
+  }
+  .detail-last-words {
+    margin: 0;
+    padding: 10px 14px;
+    border-left: 3px solid var(--line-bright);
+    background: #f1ece0;
+    color: #5b5645;
+    letter-spacing: 1px;
+  }
+
+  /* 留言墙 */
+  .visit-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 4px 0 18px;
+  }
+  #v-visitor { width: 150px; flex: 0 0 150px; }
+  #v-message { flex: 1 1 200px; min-width: 160px; }
+  .visit-list { list-style: none; margin: 0; padding: 0; }
+  .visit-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .visit-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: .8rem;
+    color: var(--stone-faint);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .visit-visitor { color: var(--stone-dim); }
+  .visit-message { margin: 0; letter-spacing: 1px; }
+
+  .skyline {
+    display: block;
+    width: 100%;
+    height: 64px;
+    margin-top: 20px;
+  }
+
+  .site-footer {
+    margin-top: 60px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    font-size: .78rem;
+    letter-spacing: 2px;
+    color: var(--stone-faint);
+  }
+
+  .detail-danger {
+    margin-top: 34px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line-bright);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-danger { border-color: #d9a89d; color: #8f3b30; }
+  .btn-danger:hover { background: #fbeeea; border-color: #c07f72; color: #7a2f26; }
+  .detail-danger-hint { font-size: .76rem; color: var(--stone-faint); letter-spacing: .5px; }
+
+  /* 右下角报丧按钮 */
+  .fab {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    z-index: 10;
+    background: #9c3d32;
+    border: 1px solid #9c3d32;
+    color: #fdfbf5;
+    box-shadow: 0 4px 12px rgba(120, 60, 40, .18);
+    padding: 12px 20px;
+    font-size: .95rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .fab:hover { background: #b04a3d; border-color: #b04a3d; }
+
+  /* 墓园年鉴 */
+  .yearbook-summary {
+    margin: 26px 0 0;
+    padding-left: 16px;
+    border-left: 4px solid var(--line-bright);
+    font-size: 1.25rem;
+    letter-spacing: 3px;
+    color: var(--stone-bright);
+  }
+  .yearbook-overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .overview-cell {
+    border: 1px solid #e2dbc9;
+    background: var(--panel);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .overview-num {
+    font-size: 1.5rem;
+    color: var(--stone-bright);
+    letter-spacing: 1px;
+    line-height: 1.3;
+  }
+  .overview-num-small { font-size: 1.05rem; }
+  .overview-label {
+    font-size: .76rem;
+    color: var(--stone-faint);
+    letter-spacing: 2px;
+  }
+  .yearbook-section { margin-top: 32px; }
+  .yearbook-title {
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    font-size: .95rem;
+    font-weight: 600;
+    letter-spacing: 4px;
+    color: var(--stone-bright);
+  }
+  .cause-chart { display: flex; flex-direction: column; gap: 8px; }
+  .cause-row {
+    display: grid;
+    grid-template-columns: 120px 1fr 110px;
+    gap: 12px;
+    align-items: center;
+    font-size: .85rem;
+  }
+  .cause-name { color: var(--stone); letter-spacing: 1px; }
+  .cause-track {
+    height: 16px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+  }
+  .cause-bar { height: 100%; background: var(--stone-dim); transition: width .3s; }
+  .cause-value {
+    text-align: right;
+    color: var(--stone-dim);
+    font-size: .78rem;
+    white-space: nowrap;
+  }
+  .yearbook-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  .rank-list { list-style: none; margin: 0; padding: 0; }
+  .rank-item {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition: color .15s;
+  }
+  .rank-item:hover { color: var(--stone-bright); }
+  .rank-no {
+    width: 24px;
+    flex: 0 0 24px;
+    color: var(--stone-faint);
+    font-size: .78rem;
+    letter-spacing: 1px;
+  }
+  .rank-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: 1px;
+    color: var(--stone);
+  }
+  .rank-item:hover .rank-name { color: var(--stone-bright); }
+  .rank-days {
+    color: var(--stone-dim);
+    font-size: .8rem;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .page { padding: 0 14px 90px; }
+    .site-name { font-size: 1.8rem; letter-spacing: 8px; }
+    .tomb-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    .form-grid { grid-template-columns: 1fr; }
+    .detail-slab { padding: 20px 18px; }
+    .detail-slab-top { gap: 18px; }
+    #v-visitor { flex: 1 1 100%; width: 100%; }
+    .fab { right: 16px; bottom: 16px; }
+    .yearbook-columns { grid-template-columns: 1fr; gap: 0; }
+    .cause-row { grid-template-columns: 88px 1fr auto; gap: 8px; }
+  }
+
+  @media (max-width: 560px) {
+    .page { padding: 0 12px 84px; }
+    .site-header { padding: 22px 0 14px; }
+    .masthead { gap: 8px 12px; }
+    .site-name { font-size: 1.6rem; letter-spacing: 6px; }
+    .site-sub { font-size: .68rem; letter-spacing: 2px; }
+    .nav-link { margin-left: 0; font-size: .8rem; }
+    .stats-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    .stat-card { padding: 10px 12px; }
+    .stat-num { font-size: 1.3rem; }
+    .home-headline { margin-top: 16px; font-size: .95rem; letter-spacing: 1px; line-height: 1.9; }
+    .headline-num { padding: 0 2px; }
+    .controls { padding: 14px 0 8px; gap: 8px; flex-direction: column; align-items: stretch; }
+    #search-form { width: 100%; }
+    .search-input { width: 100%; }
+    .zone-filters { gap: 6px; }
+    .zone-btn { padding: 6px 10px; font-size: .8rem; letter-spacing: .5px; }
+    .zone-group { margin-top: 26px; }
+    .zone-head { gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .zone-title { font-size: 1.1rem; letter-spacing: 4px; }
+    .zone-motto { font-size: .74rem; letter-spacing: 1px; }
+    .tomb-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .tomb { gap: 8px; }
+    .tomb-main { gap: 8px; }
+    .tomb-name-wrap { min-height: 92px; padding: 2px 6px 2px 2px; }
+    .tomb-name { max-height: 104px; letter-spacing: 2px; }
+    .tomb-meta { font-size: .72rem; }
+    .tomb-epitaph { font-size: .82rem; letter-spacing: .5px; }
+    .tomb-foot { font-size: .7rem; }
+    .view-head { flex-wrap: wrap; gap: 6px 12px; padding: 16px 0 10px; }
+    .view-title { font-size: 1.05rem; letter-spacing: 3px; }
+    .form-grid { gap: 12px; margin-top: 14px; }
+    .form-actions .btn { flex: 1 1 auto; }
+    .draft-section { padding: 12px; }
+    #detail-content { max-width: 100%; }
+    .detail-slab { padding: 16px 14px; }
+    .detail-slab-top { gap: 14px; }
+    .detail-name { font-size: 1.45rem; letter-spacing: 4px; max-height: 160px; }
+    .detail-meta { font-size: .82rem; letter-spacing: .5px; }
+    .detail-epitaph { font-size: .98rem; letter-spacing: 1px; }
+    .detail-flowers { flex-wrap: wrap; gap: 10px; }
+    .detail-eulogy { line-height: 1.9; }
+    .visit-form { gap: 8px; }
+    #v-visitor, #v-message { flex: 1 1 100%; width: 100%; }
+    #btn-visit { flex: 1 1 100%; }
+    .visit-meta { flex-wrap: wrap; gap: 2px 10px; }
+    .fab { right: 12px; bottom: 12px; padding: 10px 16px; font-size: .88rem; }
+    .yearbook-summary { margin-top: 18px; padding-left: 10px; font-size: 1.02rem; letter-spacing: 1px; }
+    .yearbook-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .overview-cell { padding: 10px 12px; }
+    .overview-num { font-size: 1.25rem; }
+    .overview-num-small { font-size: .92rem; }
+    .yearbook-title { font-size: .88rem; letter-spacing: 2px; }
+    .cause-row { grid-template-columns: 76px 1fr auto; gap: 6px; font-size: .78rem; }
+    .cause-track { height: 12px; }
+    .cause-value { font-size: .7rem; }
+    .rank-item { gap: 6px; }
+    .offline-guide { padding: 14px 12px; }
+    .offline-title { font-size: 1rem; letter-spacing: 2px; }
+    .offline-desc { font-size: .8rem; }
+    .offline-step { flex-wrap: wrap; gap: 6px 8px; padding: 8px; }
+    .step-code { flex: 1 1 calc(100% - 40px); font-size: .78rem; }
+    .step-copy { margin-left: 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="site-header">
+    <div class="masthead">
+      <h1 class="site-name" id="site-name" title="返回公墓"><span class="seal">码</span>码冢</h1>
+      <span class="site-sub">CODE GRAVEYARD · 未完成项目公墓</span>
+      <button type="button" class="link-btn nav-link" id="btn-yearbook">墓园年鉴 →</button>
+    </div>
+    <div class="stats-bar" id="stats-bar">
+      <div class="stat-card">
+        <span class="stat-num" id="stat-total">—</span>
+        <span class="stat-label">座坟</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="stat-avg">—</span>
+        <span class="stat-label">平均寿命（天）</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="stat-longest">—</span>
+        <span class="stat-label" id="stat-longest-label">最长寿</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="stat-flowers">—</span>
+        <span class="stat-label">累计献花</span>
+      </div>
+    </div>
+    <svg class="skyline" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,90 L0,54 C90,36 180,62 290,46 C400,30 500,64 610,48 C720,32 830,60 940,46 C1040,34 1120,50 1200,42 L1200,90 Z" fill="#e6ead9"/>
+      <path d="M0,90 L0,72 C120,60 240,80 360,70 C480,60 600,82 720,72 C840,62 960,80 1080,70 C1130,66 1170,70 1200,66 L1200,90 Z" fill="#d2dcbb"/>
+      <g fill="#bcc9a3">
+        <rect x="176" y="50" width="13" height="24" rx="6.5"/>
+        <rect x="298" y="58" width="10" height="18" rx="5"/>
+        <rect x="516" y="52" width="12" height="22" rx="6"/>
+        <rect x="756" y="60" width="9" height="16" rx="4.5"/>
+        <rect x="978" y="54" width="11" height="20" rx="5.5"/>
+      </g>
+    </svg>
+  </header>
+
+  <div class="notice" id="notice" hidden></div>
+
+  <!-- 服务未启动引导卡 -->
+  <section class="offline-guide" id="offline-guide" hidden>
+    <div class="offline-head">
+      <span class="offline-badge">服务未启动</span>
+      <h2 class="offline-title">墓园的大门还没打开</h2>
+    </div>
+    <p class="offline-desc">按下面三步启动本地服务，页面每 3 秒自动重试，启动成功后内容会直接出现。</p>
+    <ol class="offline-steps">
+      <li class="offline-step">
+        <span class="step-no">1</span>
+        <code class="step-code">cd D:\Qoder\工作区</code>
+        <button type="button" class="btn step-copy" data-copy="cd D:\Qoder\工作区">复制</button>
+      </li>
+      <li class="offline-step">
+        <span class="step-no">2</span>
+        <code class="step-code">python run.py</code>
+        <button type="button" class="btn step-copy" data-copy="python run.py">复制</button>
+      </li>
+      <li class="offline-step">
+        <span class="step-no">3</span>
+        <code class="step-code">打开 http://127.0.0.1:8000</code>
+        <button type="button" class="btn step-copy" data-copy="http://127.0.0.1:8000">复制</button>
+      </li>
+    </ol>
+    <p class="offline-retry">正在自动重试中……<span id="offline-attempts"></span></p>
+  </section>
+
+  <!-- 公墓首页 -->
+  <section id="view-home" class="view">
+    <p class="home-headline" id="home-headline">这里长眠着 <span class="headline-num">…</span> 个没写完的项目，平均享年 <span class="headline-num">…</span> 天</p>
+    <section class="controls">
+      <form id="search-form">
+        <input type="search" class="search-input" id="search-input"
+               placeholder="搜索项目名 / 技术栈 / 死因" autocomplete="off">
+      </form>
+      <div class="zone-filters" id="zone-filters">
+        <button type="button" class="zone-btn active" data-zone="">全部</button>
+        <button type="button" class="zone-btn" data-zone="NEW">新坟区</button>
+        <button type="button" class="zone-btn" data-zone="YOUNG">青年区</button>
+        <button type="button" class="zone-btn" data-zone="LONG">长寿区</button>
+        <button type="button" class="zone-btn" data-zone="FOSSIL">活化石区</button>
+      </div>
+    </section>
+    <main id="cemetery">
+      <p class="loading" id="loading">正在推开墓园的铁门……</p>
+      <div id="zone-groups"></div>
+    </main>
+  </section>
+
+  <!-- 下葬视图 -->
+  <section id="view-burial" class="view" hidden>
+    <div class="view-head">
+      <button type="button" class="link-btn" data-back-home>← 返回公墓</button>
+      <h2 class="view-title">报丧 · 下葬</h2>
+    </div>
+    <section class="import-box" id="import-box">
+      <div class="import-head">
+        <h3 class="import-title">从文件夹批量导入</h3>
+        <span class="import-hint">选一个装着很多项目的文件夹，自动扫出每个子文件夹的名字和最后修改时间 —— 只在本机解析，不上传</span>
+      </div>
+      <div class="import-actions">
+        <button type="button" class="btn" id="btn-pick-dir">选择文件夹</button>
+        <input type="file" id="dir-input" webkitdirectory directory multiple hidden>
+        <span class="import-status" id="import-status"></span>
+      </div>
+      <div class="import-panel" id="import-panel" hidden>
+        <div class="import-list" id="import-list"></div>
+        <div class="import-foot">
+          <label class="import-check"><input type="checkbox" id="import-all" checked> 全选</label>
+          <button type="button" class="btn btn-primary" id="btn-import-bury">批量下葬</button>
+        </div>
+      </div>
+    </section>
+
+    <form class="burial-form" id="burial-form" novalidate>
+      <div class="form-grid">
+        <label class="field">
+          <span class="field-label">项目名 <em>必填</em></span>
+          <input type="text" id="f-project-name" maxlength="80" placeholder="例如：贪吃蛇">
+        </label>
+        <label class="field">
+          <span class="field-label">技术栈</span>
+          <input type="text" id="f-tech" maxlength="80" placeholder="例如：C++ / SDL">
+        </label>
+        <label class="field">
+          <span class="field-label">生于</span>
+          <input type="date" id="f-born-at">
+        </label>
+        <label class="field">
+          <span class="field-label">卒于</span>
+          <input type="date" id="f-died-at">
+        </label>
+        <label class="field">
+          <span class="field-label">死因</span>
+          <select id="f-death-cause"></select>
+        </label>
+        <label class="field">
+          <span class="field-label">死因补充</span>
+          <input type="text" id="f-death-note" maxlength="160" placeholder="例如：配环境配了两天，第三天交作业">
+        </label>
+        <label class="field field-wide">
+          <span class="field-label">遗言（选填）</span>
+          <input type="text" id="f-last-words-input" maxlength="160" placeholder="例如：// TODO: 明天继续">
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn" id="btn-eulogy">请司仪拟悼词</button>
+      </div>
+
+      <div class="draft-section">
+        <div class="draft-head">
+          <h3 class="draft-title">司仪手稿</h3>
+          <span class="source-badge" id="source-badge" hidden></span>
+        </div>
+        <label class="field">
+          <span class="field-label">墓志铭</span>
+          <input type="text" id="d-epitaph" maxlength="80" placeholder="点击「请司仪拟悼词」自动填写，也可自行编辑">
+        </label>
+        <label class="field">
+          <span class="field-label">悼词</span>
+          <textarea id="d-eulogy" rows="5" placeholder="点击「请司仪拟悼词」自动填写，也可自行编辑"></textarea>
+        </label>
+        <label class="field">
+          <span class="field-label">遗言</span>
+          <input type="text" id="d-last-words" maxlength="160" placeholder="点击「请司仪拟悼词」自动填写，也可自行编辑">
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" id="btn-bury">确认下葬</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 墓碑详情 -->
+  <section id="view-detail" class="view" hidden>
+    <div class="view-head">
+      <button type="button" class="link-btn" data-back-home>← 返回公墓</button>
+      <h2 class="view-title">墓碑详情</h2>
+    </div>
+    <div id="detail-content"></div>
+  </section>
+
+  <!-- 墓园年鉴 -->
+  <section id="view-yearbook" class="view" hidden>
+    <div class="view-head">
+      <button type="button" class="link-btn" data-back-home>← 返回公墓</button>
+      <h2 class="view-title">墓园年鉴</h2>
+    </div>
+    <div id="yearbook-content"></div>
+  </section>
+  <footer class="site-footer">码冢 · 每一个没写完的项目，都值得被记住</footer>
+</div>
+
+<button type="button" class="fab" id="fab-bury">+ 报丧</button>
+
+<script>
+window.__STATIC_TOMBS__ = [{"id": 1, "project_name": "lisan", "tech": "素材/设计", "born_at": "2025-06-26", "died_at": "2026-06-19", "lifespan_days": 358, "death_cause": "FORGOTTEN", "death_note": "最后一次打开是在 2026 年 6 月", "epitaph": "它跑起来过一次", "eulogy": "这里安放着「lisan」，素材/设计，存世 358 天。它没有留下什么，只有一堆命名随意、缺少注释的源文件。死因：忘了它的存在。愿它在回收站之外，一切安好。", "last_words": "// 下个项目一定写注释", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "FOSSIL", "zone_label": "活化石区"}, {"id": 2, "project_name": "untitled1", "tech": "C++ / CMake", "born_at": "2025-03-10", "died_at": "2025-05-21", "lifespan_days": 72, "death_cause": "UNKNOWN", "death_note": "", "epitaph": "尚在编译，已然作古", "eulogy": "这里安放着「untitled1」，C++ / CMake，存世 72 天。它没有留下什么，只有一堆命名随意、缺少注释的源文件。死因：未解之谜。愿它在回收站之外，一切安好。", "last_words": "// 应该没人在用吧", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "LONG", "zone_label": "长寿区"}, {"id": 3, "project_name": "data_structure", "tech": "C / JSON", "born_at": "2026-03-28", "died_at": "2026-05-25", "lifespan_days": 58, "death_cause": "GOT_STRONGER", "death_note": "后来用更熟的方式重写了一遍", "epitaph": "未完成的，都是永恒的", "eulogy": "「data_structure」生于 2026-03-28，卒于 2026-05-25，享年 58 天。它是一名 C / JSON，一生未曾报错，也未曾完工。死因：我变强了。它本可以成为下一个了不起的东西，但它的主人去做了别的。愿另一个世界没有需求变更。", "last_words": "// TODO: 明天继续", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "LONG", "zone_label": "长寿区"}, {"id": 4, "project_name": "untitled10", "tech": "C++ / CMake", "born_at": "2025-02-26", "died_at": "2025-03-01", "lifespan_days": 3, "death_cause": "UNKNOWN", "death_note": "", "epitaph": "此地长眠一个原本可以更大的项目", "eulogy": "公元 2025-02-26 年，untitled10 被创建；3 天后，即 2025-03-01，它停止了更新。死因：未解之谜。作为一名 C++ / CMake，它最大的成就是第一次运行时不报错。此工程不设灵堂，一切从简——反正它也没上线。", "last_words": "// 为什么会是 0 呢", "flowers": 1, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 5, "project_name": "MySQLDemo", "tech": "C++ / CMake / MySQL", "born_at": "2025-05-30", "died_at": "2025-06-02", "lifespan_days": 3, "death_cause": "ENV_SETUP", "death_note": "配环境配了两天，第三天交作业", "epitaph": "TODO 永无完成之日", "eulogy": "「MySQLDemo」，C++ / CMake / MySQL，享年 3 天。它的一生很短，短到只够写一个有 bug 的登录框。死因：环境配了两天。它去世时，文件夹里还留着一份 README，写着“正在开发中”。", "last_words": "// 这段能跑，别动它", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 6, "project_name": "goproject", "tech": "Go", "born_at": "2026-06-13", "died_at": "2026-06-16", "lifespan_days": 3, "death_cause": "LOST_INTEREST", "death_note": "", "epitaph": "它曾离成功只差一个下午", "eulogy": "「goproject」自 2026-06-13 起活了 3 天，于 2026-06-16 停止响应。它以 Go 写成，从未上线，也从未被删。死因：突然不想做了。最后一行日志停在凌晨三点，那之后，再没有人打开过它的终端。", "last_words": "// 最后一次提交", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 7, "project_name": "成绩表", "tech": "C++", "born_at": "2024-07-13", "died_at": "2024-07-13", "lifespan_days": 1, "death_cause": "IT_RUNS", "death_note": "", "epitaph": "生于一时兴起，卒于三分钟热度", "eulogy": "「成绩表」自 2024-07-13 起活了 1 天，于 2024-07-13 停止响应。它以 C++ 写成，从未上线，也从未被删。死因：能跑就不动了。最后一行日志停在凌晨三点，那之后，再没有人打开过它的终端。", "last_words": "// 先这样，明天再优化", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 8, "project_name": "SDL练习", "tech": "C++ / SDL", "born_at": "2024-07-13", "died_at": "2024-07-13", "lifespan_days": 1, "death_cause": "ENV_SETUP", "death_note": "", "epitaph": "代码健在，主人已散", "eulogy": "「SDL练习」生于 2024-07-13，卒于 2024-07-13，享年 1 天。它是一名 C++ / SDL，一生未曾报错，也未曾完工。死因：环境配了两天。它本可以成为下一个了不起的东西，但它的主人去做了别的。愿另一个世界没有需求变更。", "last_words": "// 环境问题，不是代码问题", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 9, "project_name": "sdl1", "tech": "C++ / SDL", "born_at": "2024-07-13", "died_at": "2024-07-13", "lifespan_days": 1, "death_cause": "FORGOTTEN", "death_note": "", "epitaph": "此工程永久休眠", "eulogy": "「sdl1」生于 2024-07-13，卒于 2024-07-13，享年 1 天。它是一名 C++ / SDL，一生未曾报错，也未曾完工。死因：忘了它的存在。它本可以成为下一个了不起的东西，但它的主人去做了别的。愿另一个世界没有需求变更。", "last_words": "// TODO: 明天继续", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 10, "project_name": "贪吃蛇", "tech": "C++ / SDL", "born_at": "2024-08-01", "died_at": "2024-08-01", "lifespan_days": 1, "death_cause": "IT_RUNS", "death_note": "能跑了，就再也没动过", "epitaph": "差一点就写完了", "eulogy": "这里安放着「贪吃蛇」，C++ / SDL，存世 1 天。它没有留下什么，只有一堆命名随意、缺少注释的源文件。死因：能跑就不动了。愿它在回收站之外，一切安好。", "last_words": "// 应该没人在用吧", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 11, "project_name": "Project1", "tech": "C++", "born_at": "2024-09-19", "died_at": "2024-09-19", "lifespan_days": 1, "death_cause": "UNKNOWN", "death_note": "", "epitaph": "它没有 bug，只是没人再看它", "eulogy": "公元 2024-09-19 年，Project1 被创建；1 天后，即 2024-09-19，它停止了更新。死因：未解之谜。作为一名 C++，它最大的成就是第一次运行时不报错。此工程不设灵堂，一切从简——反正它也没上线。", "last_words": "// 有空再来重构", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 12, "project_name": "Project2", "tech": "C++", "born_at": "2024-11-02", "died_at": "2024-11-02", "lifespan_days": 1, "death_cause": "OVERWRITTEN", "death_note": "", "epitaph": "最后一次提交：初始提交", "eulogy": "「Project2」自 2024-11-02 起活了 1 天，于 2024-11-02 停止响应。它以 C++ 写成，从未上线，也从未被删。死因：被新项目覆盖。最后一行日志停在凌晨三点，那之后，再没有人打开过它的终端。", "last_words": "// 先这样，明天再优化", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 13, "project_name": "通讯录", "tech": "C++", "born_at": "2024-11-02", "died_at": "2024-11-02", "lifespan_days": 1, "death_cause": "ENV_CHANGE", "death_note": "", "epitaph": "一生未曾上线", "eulogy": "这里安放着「通讯录」，C++，存世 1 天。它没有留下什么，只有一堆命名随意、缺少注释的源文件。死因：需求变更。愿它在回收站之外，一切安好。", "last_words": "// 下个项目一定写注释", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 14, "project_name": "计算器", "tech": "C++", "born_at": "2024-11-10", "died_at": "2024-11-10", "lifespan_days": 1, "death_cause": "IT_RUNS", "death_note": "", "epitaph": "留着吧，说不定以后用得上", "eulogy": "「计算器」生于 2024-11-10，卒于 2024-11-10，享年 1 天。它是一名 C++，一生未曾报错，也未曾完工。死因：能跑就不动了。它本可以成为下一个了不起的东西，但它的主人去做了别的。愿另一个世界没有需求变更。", "last_words": "// 环境问题，不是代码问题", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 15, "project_name": "哈夫曼编码", "tech": "C++", "born_at": "2024-11-23", "died_at": "2024-11-23", "lifespan_days": 1, "death_cause": "DEADLINE_PASSED", "death_note": "作业交上去的那一刻，它就结束了", "epitaph": "它不是失败，只是暂停了三年", "eulogy": "公元 2024-11-23 年，哈夫曼编码 被创建；1 天后，即 2024-11-23，它停止了更新。死因：截止日期过了。作为一名 C++，它最大的成就是第一次运行时不报错。此工程不设灵堂，一切从简——反正它也没上线。", "last_words": "// 为什么会是 0 呢", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 16, "project_name": "结课作业", "tech": "C++", "born_at": "2024-12-03", "died_at": "2024-12-03", "lifespan_days": 1, "death_cause": "DEADLINE_PASSED", "death_note": "", "epitaph": "再改一行就交", "eulogy": "「结课作业」自 2024-12-03 起活了 1 天，于 2024-12-03 停止响应。它以 C++ 写成，从未上线，也从未被删。死因：截止日期过了。最后一行日志停在凌晨三点，那之后，再没有人打开过它的终端。", "last_words": "// 最后一次提交", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 17, "project_name": "通讯录1", "tech": "C++", "born_at": "2024-12-11", "died_at": "2024-12-11", "lifespan_days": 1, "death_cause": "ENV_CHANGE", "death_note": "", "epitaph": "环境还在，人已不在", "eulogy": "「通讯录1」生于 2024-12-11，卒于 2024-12-11，享年 1 天。它是一名 C++，一生未曾报错，也未曾完工。死因：需求变更。它本可以成为下一个了不起的东西，但它的主人去做了别的。愿另一个世界没有需求变更。", "last_words": "// 环境问题，不是代码问题", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 18, "project_name": "C++通讯录", "tech": "C++", "born_at": "2025-02-24", "died_at": "2025-02-25", "lifespan_days": 1, "death_cause": "ENV_CHANGE", "death_note": "", "epitaph": "一次都没编译成功过", "eulogy": "「C++通讯录」，C++，享年 1 天。它的一生很短，短到只够写一个有 bug 的登录框。死因：需求变更。它去世时，文件夹里还留着一份 README，写着“正在开发中”。", "last_words": "// 这段能跑，别动它", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 19, "project_name": "untitled", "tech": "C++ / CMake", "born_at": "2025-02-25", "died_at": "2025-02-26", "lifespan_days": 1, "death_cause": "FORGOTTEN", "death_note": "", "epitaph": "留下一堆注释，没有一行代码", "eulogy": "「untitled」，C++ / CMake，享年 1 天。它的一生很短，短到只够写一个有 bug 的登录框。死因：忘了它的存在。它去世时，文件夹里还留着一份 README，写着“正在开发中”。", "last_words": "// 我记得这里有个 bug", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 20, "project_name": "java代码", "tech": "Java", "born_at": "2025-03-05", "died_at": "2025-03-05", "lifespan_days": 1, "death_cause": "GOT_STRONGER", "death_note": "", "epitaph": "既未完成，也未放弃", "eulogy": "「java代码」生于 2025-03-05，卒于 2025-03-05，享年 1 天。它是一名 Java，一生未曾报错，也未曾完工。死因：我变强了。它本可以成为下一个了不起的东西，但它的主人去做了别的。愿另一个世界没有需求变更。", "last_words": "// 环境问题，不是代码问题", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 21, "project_name": "力扣练习", "tech": "C++", "born_at": "2025-03-10", "died_at": "2025-03-10", "lifespan_days": 1, "death_cause": "LOST_INTEREST", "death_note": "", "epitaph": "建了个文件夹，然后就没有然后了", "eulogy": "公元 2025-03-10 年，力扣练习 被创建；1 天后，即 2025-03-10，它停止了更新。死因：突然不想做了。作为一名 C++，它最大的成就是第一次运行时不报错。此工程不设灵堂，一切从简——反正它也没上线。", "last_words": "// 为什么会是 0 呢", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 22, "project_name": "数据库实践", "tech": "MySQL", "born_at": "2025-05-30", "died_at": "2025-05-30", "lifespan_days": 1, "death_cause": "DEADLINE_PASSED", "death_note": "", "epitaph": "它只是睡着了", "eulogy": "「数据库实践」自 2025-05-30 起活了 1 天，于 2025-05-30 停止响应。它以 MySQL 写成，从未上线，也从未被删。死因：截止日期过了。最后一行日志停在凌晨三点，那之后，再没有人打开过它的终端。", "last_words": "// 最后一次提交", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}, {"id": 23, "project_name": "特征值", "tech": "C++", "born_at": "2025-06-26", "died_at": "2025-06-26", "lifespan_days": 1, "death_cause": "UNKNOWN", "death_note": "", "epitaph": "文件夹还在，信心没了", "eulogy": "「特征值」生于 2025-06-26，卒于 2025-06-26，享年 1 天。它是一名 C++，一生未曾报错，也未曾完工。死因：未解之谜。它本可以成为下一个了不起的东西，但它的主人去做了别的。愿另一个世界没有需求变更。", "last_words": "// 环境问题，不是代码问题", "flowers": 0, "visits": 0, "created_at": "2026-12-21T14:34:23", "zone": "NEW", "zone_label": "新坟区"}];
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var DEATH_CAUSES = {
+    ENV_CHANGE: "需求变更",
+    ENV_SETUP: "环境配了两天",
+    GOT_STRONGER: "我变强了",
+    LOST_INTEREST: "突然不想做了",
+    TEACHER_CHANGED: "老师改了题目",
+    IT_RUNS: "能跑就不动了",
+    COMPILES_OK: "编译通过即交付",
+    OVERWRITTEN: "被新项目覆盖",
+    DEADLINE_PASSED: "截止日期过了",
+    FORGOTTEN: "忘了它的存在",
+    UNKNOWN: "未解之谜"
+  };
+
+  // 葬区固定顺序及通稿，首页按此顺序分组展示
+  var ZONES = [
+    { code: "NEW", label: "新坟区", motto: "卒于襁褓" },
+    { code: "YOUNG", label: "青年区", motto: "志向未竟" },
+    { code: "LONG", label: "长寿区", motto: "入土为安" },
+    { code: "FOSSIL", label: "活化石区", motto: "尚在人世，但已经不动了" }
+  ];
+
+  var state = { q: "", zone: "" };
+  var currentView = "home";
+  var currentTombId = null;
+  var detailTomb = null;
+  var justBuriedId = null;
+  var requestSeq = 0;
+  var errors = { stats: "", tombs: "", burial: "", detail: "", yearbook: "" };
+  var searchTimer = null;
+  var offlineActive = false;
+  var offlineTimer = null;
+  var offlineAttempts = 0;
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function offlineError() {
+    var err = new Error("无法连接墓园服务器，请确认服务已启动");
+    err.offline = true;
+    return err;
+  }
+
+  /* ================= 静态版：无后端，数据走内嵌快照 + 浏览器本地存储 ================= */
+  var S_KEY = "code-graveyard-static-v1";
+  var S_MEM = null;
+  var ZLAB = { NEW: "新坟区", YOUNG: "青年区", LONG: "长寿区", FOSSIL: "活化石区" };
+  var EPITAPHS = [
+    "它跑起来过一次", "尚在编译，已然作古", "未完成的，都是永恒的", "此地长眠一个原本可以更大的项目",
+    "TODO 永无完成之日", "它曾离成功只差一个下午", "生于一时兴起，卒于三分钟热度", "代码健在，主人已散",
+    "此工程永久休眠", "差一点就写完了", "它没有 bug，只是没人再看它", "最后一次提交：初始提交",
+    "一生未曾上线", "留着吧，说不定以后用得上", "它不是失败，只是暂停了三年", "再改一行就交",
+    "环境还在，人已不在", "一次都没编译成功过", "留下一堆注释，没有一行代码", "既未完成，也未放弃",
+    "建了个文件夹，然后就没有然后了", "它只是睡着了", "文件夹还在，信心没了", "此碑无字，因为还没来得及写"
+  ];
+  var EULOGY_TPL = [
+    "「{name}」生于 {born}，卒于 {died}，享年 {days} 天。它是一名 {tech}，一生未曾报错，也未曾完工。死因：{cause}。它本可以成为下一个了不起的东西，但它的主人去做了别的。愿另一个世界没有需求变更。",
+    "「{name}」自 {born} 起活了 {days} 天，于 {died} 停止响应。它以 {tech} 写成，从未上线，也从未被删。死因：{cause}。最后一行日志停在凌晨三点，那之后，再没有人打开过它的终端。",
+    "「{name}」，{tech}，享年 {days} 天。它的一生很短，短到只够写一个有 bug 的登录框。死因：{cause}。它去世时，文件夹里还留着一份 README，写着“正在开发中”。",
+    "公元 {born} 年，{name} 被创建；{days} 天后，即 {died}，它停止了更新。死因：{cause}。作为一名 {tech}，它最大的成就是第一次运行时不报错。此工程不设灵堂，一切从简——反正它也没上线。",
+    "这里安放着「{name}」，{tech}，存世 {days} 天。它没有留下什么，只有一堆命名随意、缺少注释的源文件。死因：{cause}。愿它在回收站之外，一切安好。"
+  ];
+  var LAST_WORDS = [
+    "// TODO: 明天继续", "// 先这样，明天再优化", "// 这段能跑，别动它", "// 为什么会是 0 呢",
+    "// 下个项目一定写注释", "// 环境问题，不是代码问题", "// 最后一次提交", "// 我记得这里有个 bug",
+    "// 有空再来重构", "// 应该没人在用吧"
+  ];
+
+  function sHash(key) {
+    var h = 0, s = String(key || "");
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 99991;
+    return h;
+  }
+  function sPick(arr, key) { return arr[sHash(key) % arr.length]; }
+  function sZone(days) { return days <= 6 ? "NEW" : days <= 29 ? "YOUNG" : days <= 180 ? "LONG" : "FOSSIL"; }
+  function sWithZone(t) {
+    var z = sZone(Number(t.lifespan_days) || 1);
+    t.zone = z; t.zone_label = ZLAB[z];
+    return t;
+  }
+  function sLoad() {
+    if (S_MEM) return S_MEM;
+    try {
+      var raw = localStorage.getItem(S_KEY);
+      if (raw) { S_MEM = JSON.parse(raw); return S_MEM; }
+    } catch (e) {}
+    S_MEM = { tombs: JSON.parse(JSON.stringify(window.__STATIC_TOMBS__ || [])), visits: {}, nextId: 9001 };
+    sSave();
+    return S_MEM;
+  }
+  function sSave() { try { localStorage.setItem(S_KEY, JSON.stringify(S_MEM)); } catch (e) {} }
+  function sStats(st) {
+    var items = st.tombs, total = items.length, sum = 0, flowers = 0;
+    items.forEach(function (t) { sum += Number(t.lifespan_days) || 0; flowers += Number(t.flowers) || 0; });
+    var avg = total ? Math.round(sum / total * 10) / 10 : 0;
+    var longest = total ? items.slice().sort(function (a, b) { return b.lifespan_days - a.lifespan_days; })[0] : null;
+    var shortest = items.slice().sort(function (a, b) {
+      return (a.lifespan_days - b.lifespan_days) || (a.id - b.id);
+    }).slice(0, 10).map(function (t) { return sWithZone(Object.assign({}, t)); });
+    var counts = {}, order = [];
+    items.forEach(function (t) {
+      var c = t.death_cause || "UNKNOWN";
+      if (counts[c] == null) { counts[c] = 0; order.push(c); }
+      counts[c] += 1;
+    });
+    var ranking = order.map(function (c) {
+      return { cause: c, label: DEATH_CAUSES[c] || c, count: counts[c] };
+    }).sort(function (a, b) { return b.count - a.count; });
+    return {
+      total: total, avg_lifespan: avg, longest: longest ? sWithZone(Object.assign({}, longest)) : null,
+      shortest_top10: shortest, cause_ranking: ranking, total_flowers: flowers
+    };
+  }
+  async function staticFetch(method, url, body) {
+    var st = sLoad();
+    var path = url.split("?")[0];
+    var query = url.indexOf("?") >= 0 ? new URLSearchParams(url.slice(url.indexOf("?") + 1)) : null;
+    var m;
+    if (method === "GET" && path === "/api/stats") return sStats(st);
+    if (method === "GET" && path === "/api/tombs") {
+      var q = ((query && query.get("q")) || "").trim().toLowerCase();
+      var zone = (query && query.get("zone")) || "";
+      var items = st.tombs.filter(function (t) {
+        if (zone && sZone(Number(t.lifespan_days) || 1) !== zone) return false;
+        if (!q) return true;
+        var hay = ((t.project_name || "") + " " + (t.tech || "") + " " + (DEATH_CAUSES[t.death_cause] || "")).toLowerCase();
+        return hay.indexOf(q) >= 0;
+      }).map(function (t) { return sWithZone(Object.assign({}, t)); });
+      return { items: items, total: items.length };
+    }
+    if (method === "GET" && (m = path.match(/^\/api\/tombs\/(\d+)$/))) {
+      var id = Number(m[1]);
+      var hit = st.tombs.filter(function (x) { return Number(x.id) === id; })[0];
+      if (!hit) throw new Error("墓碑不存在");
+      var out = sWithZone(Object.assign({}, hit));
+      out.visit_log = (st.visits[id] || []).slice();
+      return out;
+    }
+    if (method === "POST" && (m = path.match(/^\/api\/tombs\/(\d+)\/flower$/))) {
+      var fid = Number(m[1]);
+      var ft = st.tombs.filter(function (x) { return Number(x.id) === fid; })[0];
+      if (!ft) throw new Error("墓碑不存在");
+      ft.flowers = (Number(ft.flowers) || 0) + 1;
+      sSave();
+      return { flowers: ft.flowers };
+    }
+    if (method === "POST" && (m = path.match(/^\/api\/tombs\/(\d+)\/visit$/))) {
+      var vid = Number(m[1]);
+      var vt = st.tombs.filter(function (x) { return Number(x.id) === vid; })[0];
+      if (!vt) throw new Error("墓碑不存在");
+      vt.visits = (Number(vt.visits) || 0) + 1;
+      var logs = st.visits[vid] || [];
+      logs.unshift({
+        id: Date.now(), tomb_id: vid,
+        visitor: (body && body.visitor) || "无名氏",
+        message: (body && body.message) || "",
+        created_at: new Date().toISOString().slice(0, 19).replace("T", " ")
+      });
+      st.visits[vid] = logs;
+      sSave();
+      return logs;
+    }
+    if (method === "DELETE" && (m = path.match(/^\/api\/tombs\/(\d+)$/))) {
+      var did = Number(m[1]);
+      var before = st.tombs.length;
+      st.tombs = st.tombs.filter(function (x) { return Number(x.id) !== did; });
+      if (st.tombs.length === before) throw new Error("墓碑不存在");
+      delete st.visits[did];
+      sSave();
+      return { deleted: did };
+    }
+    if (method === "POST" && path === "/api/eulogy") {
+      var b = body || {};
+      var born = b.born_at || "不详", died = b.died_at || "不详";
+      var days = 1;
+      var t1 = Date.parse(born), t2 = Date.parse(died);
+      if (!isNaN(t1) && !isNaN(t2)) days = Math.max(1, Math.round((t2 - t1) / 86400000));
+      var causeCode = b.death_cause || "UNKNOWN";
+      var causeZh = DEATH_CAUSES[causeCode] || "未解之谜";
+      var tech = (b.tech || "").trim() || "不知名的技术栈";
+      var name = b.project_name || "未命名项目";
+      var eul = sPick(EULOGY_TPL, name)
+        .replace("{name}", name).replace("{born}", born).replace("{died}", died)
+        .replace("{days}", days).replace("{tech}", tech).replace("{cause}", causeZh);
+      return {
+        epitaph: sPick(EPITAPHS, name), eulogy: eul, source: "template",
+        last_words: (b.last_words || "").trim() || sPick(LAST_WORDS, name),
+        suggested_cause: causeCode
+      };
+    }
+    if (method === "POST" && path === "/api/tombs") {
+      var p = body || {};
+      var bborn = p.born_at || "", bdied = p.died_at || "";
+      var bd = 1;
+      var x1 = Date.parse(bborn), x2 = Date.parse(bdied);
+      if (!isNaN(x1) && !isNaN(x2)) bd = Math.max(1, Math.round((x2 - x1) / 86400000));
+      var created = {
+        id: st.nextId++, project_name: p.project_name, tech: p.tech || "",
+        born_at: bborn, died_at: bdied, lifespan_days: bd,
+        death_cause: p.death_cause || "UNKNOWN", death_note: p.death_note || "",
+        epitaph: p.epitaph || "", eulogy: p.eulogy || "", last_words: p.last_words || "",
+        flowers: 0, visits: 0, created_at: new Date().toISOString().slice(0, 19).replace("T", " ")
+      };
+      st.tombs.push(created);
+      sSave();
+      return sWithZone(Object.assign({}, created));
+    }
+    throw new Error("静态版没有这个接口：" + path);
+  }
+
+  async function fetchJson(url) {
+    if (window.__STATIC_TOMBS__) return staticFetch("GET", url, null);
+    var resp;
+    try {
+      resp = await fetch(url);
+    } catch (err) {
+      throw offlineError();
+    }
+    // 任意请求成功即说明服务在线，收起引导卡并停止轮询
+    hideOffline();
+    if (!resp.ok) {
+      var httpErr = new Error("墓园服务器开小差了（HTTP " + resp.status + "）");
+      if (resp.status === 502 || resp.status === 503 || resp.status === 504) {
+        httpErr.offline = true;
+      }
+      throw httpErr;
+    }
+    try {
+      return await resp.json();
+    } catch (err) {
+      throw new Error("墓园服务器返回了无法解析的内容");
+    }
+  }
+
+  async function postJson(url, body) {
+    if (window.__STATIC_TOMBS__) return staticFetch("POST", url, body);
+    var resp;
+    try {
+      resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body || {})
+      });
+    } catch (err) {
+      throw offlineError();
+    }
+    hideOffline();
+    var data = null;
+    try {
+      data = await resp.json();
+    } catch (err) {
+      data = null;
+    }
+    if (!resp.ok) {
+      var detail = data && data.detail;
+      var message = "墓园服务器拒绝了请求（HTTP " + resp.status + "）";
+      if (typeof detail === "string") {
+        message = detail;
+      } else if (Array.isArray(detail) && detail.length && detail[0] && detail[0].msg) {
+        message = String(detail[0].msg).replace(/^Value error,\s*/, "");
+      }
+      var error = new Error(message);
+      if (resp.status === 502 || resp.status === 503 || resp.status === 504) {
+        error.offline = true;
+      }
+      throw error;
+    }
+    if (data === null) {
+      throw new Error("墓园服务器返回了无法解析的内容");
+    }
+    return data;
+  }
+
+  async function deleteJson(url) {
+    if (window.__STATIC_TOMBS__) return staticFetch("DELETE", url, null);
+    var resp;
+    try {
+      resp = await fetch(url, { method: "DELETE" });
+    } catch (err) {
+      throw offlineError();
+    }
+    hideOffline();
+    var data = null;
+    try { data = await resp.json(); } catch (err) { data = null; }
+    if (!resp.ok) {
+      var detail = data && data.detail;
+      throw new Error(typeof detail === "string" ? detail : "删除失败（HTTP " + resp.status + "）");
+    }
+    return data || {};
+  }
+
+  function setError(key, message) {
+    errors[key] = message || "";
+    var messages = Object.keys(errors).map(function (k) { return errors[k]; }).filter(Boolean);
+    var el = document.getElementById("notice");
+    if (messages.length) {
+      el.textContent = messages.join("；");
+      el.hidden = false;
+    } else {
+      el.textContent = "";
+      el.hidden = true;
+    }
+  }
+
+  function showOffline() {
+    if (offlineActive) return;
+    offlineActive = true;
+    offlineAttempts = 0;
+    Object.keys(errors).forEach(function (key) { errors[key] = ""; });
+    var notice = document.getElementById("notice");
+    notice.textContent = "";
+    notice.hidden = true;
+    document.getElementById("offline-attempts").textContent = "";
+    document.getElementById("offline-guide").hidden = false;
+    offlineTimer = setInterval(retryWhenOnline, 3000);
+  }
+
+  function hideOffline() {
+    if (!offlineActive) return;
+    offlineActive = false;
+    if (offlineTimer) {
+      clearInterval(offlineTimer);
+      offlineTimer = null;
+    }
+    document.getElementById("offline-guide").hidden = true;
+  }
+
+  async function retryWhenOnline() {
+    if (!offlineActive) return;
+    offlineAttempts += 1;
+    document.getElementById("offline-attempts").textContent = "（已重试 " + offlineAttempts + " 次）";
+    try {
+      await fetchJson("/api/stats");
+    } catch (err) {
+      return;
+    }
+    // 探活成功：按当前所在视图重新拉取并直接渲染
+    if (currentView === "home") {
+      loadStats();
+      loadTombs();
+    } else if (currentView === "yearbook") {
+      loadYearbook();
+    } else if (currentView === "detail" && currentTombId) {
+      loadDetail(currentTombId);
+    } else {
+      loadStats();
+    }
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (err) {
+        // 剪贴板 API 不可用时走降级方案
+      }
+    }
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (err) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function showView(name) {
+    currentView = name;
+    ["home", "burial", "detail", "yearbook"].forEach(function (view) {
+      document.getElementById("view-" + view).hidden = view !== name;
+    });
+    document.getElementById("fab-bury").hidden = name !== "home";
+    window.scrollTo({ top: 0 });
+  }
+
+  function formatAvg(value) {
+    var n = Number(value) || 0;
+    return Number.isInteger(n) ? String(n) : n.toFixed(1);
+  }
+
+  function resetStatsDisplay() {
+    ["stat-total", "stat-avg", "stat-longest", "stat-flowers"].forEach(function (id) {
+      document.getElementById(id).textContent = "—";
+    });
+    document.getElementById("stat-longest-label").textContent = "最长寿";
+    document.getElementById("home-headline").innerHTML =
+      '这里长眠着 <span class="headline-num">…</span> 个没写完的项目，平均享年 <span class="headline-num">…</span> 天';
+  }
+
+  function renderStats(stats) {
+    var total = Number(stats.total) || 0;
+    var avg = formatAvg(stats.avg_lifespan);
+    var longest = stats.longest;
+    document.getElementById("stat-total").textContent = String(total);
+    document.getElementById("stat-avg").textContent = avg;
+    document.getElementById("stat-longest").textContent = longest ? String(longest.lifespan_days) : "—";
+    document.getElementById("stat-longest-label").textContent = longest
+      ? "最长寿 · " + longest.project_name
+      : "最长寿";
+    document.getElementById("stat-flowers").textContent = String(stats.total_flowers || 0);
+    document.getElementById("home-headline").innerHTML =
+      '这里长眠着 <span class="headline-num">' + total + "</span> 个没写完的项目，平均享年 " +
+      '<span class="headline-num">' + escapeHtml(avg) + "</span> 天";
+  }
+
+  function tombSizeClass(lifespanDays) {
+    var days = Number(lifespanDays) || 0;
+    if (days <= 6) return "tomb-sm";
+    if (days <= 180) return "tomb-md";
+    return "tomb-lg";
+  }
+
+  function renderTombCard(tomb, index) {
+    var causeZh = DEATH_CAUSES[tomb.death_cause] || tomb.death_cause || "未解之谜";
+    var epitaph = tomb.epitaph || "此处长眠一个未留下墓志铭的项目";
+    var cls = "tomb " + tombSizeClass(tomb.lifespan_days) +
+      (justBuriedId === tomb.id ? " just-buried" : "");
+    var delay = Math.min(index || 0, 14) * 35;
+    var nameLen = (tomb.project_name || "").length;
+    var nameCls = nameLen >= 11 ? " name-xlong" : (nameLen >= 8 ? " name-long" : "");
+    var dateText = tomb.born_at === tomb.died_at
+      ? escapeHtml(tomb.born_at)
+      : escapeHtml(tomb.born_at) + " — " + escapeHtml(tomb.died_at);
+    var tilt = ((tomb.id * 37 % 9) - 4) * 0.28;   // -1.12deg ~ 1.12deg，像真的碑林
+    var drop = (tomb.id * 53) % 10;               // 0 ~ 9px 的上下错位
+    return (
+      '<article class="' + cls + '" data-id="' + tomb.id + '" tabindex="0" role="button"'
+        + ' style="animation-delay:' + delay + 'ms;--tilt:' + tilt.toFixed(2) + 'deg;--drop:' + drop + 'px">' +
+        '<div class="tomb-main">' +
+          '<div class="tomb-name-wrap"><h3 class="tomb-name' + nameCls + '" title="' +
+            escapeHtml(tomb.project_name) + '">' +
+            escapeHtml(tomb.project_name) +
+          "</h3></div>" +
+          '<div class="tomb-meta">' +
+            '<span class="tomb-days"><b>' + tomb.lifespan_days + "</b>天</span>" +
+            '<span class="tomb-cause cause-' + escapeHtml(tomb.death_cause || "UNKNOWN") + '">' +
+              escapeHtml(causeZh) + "</span>" +
+          "</div>" +
+        "</div>" +
+        '<p class="tomb-dates" title="' + escapeHtml(tomb.born_at) + " — " + escapeHtml(tomb.died_at) +
+          '">' + dateText + "</p>" +
+        '<p class="tomb-epitaph">' + escapeHtml(epitaph) + "</p>" +
+        '<div class="tomb-foot">' +
+          '<span class="tomb-tech" title="' + escapeHtml(tomb.tech || "技术栈不详") + '">' +
+            escapeHtml(tomb.tech || "技术栈不详") + "</span>" +
+          '<span class="tomb-flowers">🌸×<span>' + (tomb.flowers || 0) + "</span></span>" +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function renderEmptyGroup(zone) {
+    return (
+      '<section class="zone-group" data-zone="' + zone.code + '">' +
+        '<div class="zone-head">' +
+          '<h2 class="zone-title">' + zone.label + "</h2>" +
+          '<span class="zone-motto">' + zone.motto + "</span>" +
+          '<span class="zone-count">0 座</span>' +
+        "</div>" +
+        '<p class="zone-empty">此区暂无墓碑，静候下一位旅人</p>' +
+      "</section>"
+    );
+  }
+
+  function renderTombs(items) {
+    var groupsEl = document.getElementById("zone-groups");
+    var grouped = {};
+    ZONES.forEach(function (zone) { grouped[zone.code] = []; });
+    items.forEach(function (item) {
+      if (!grouped[item.zone]) grouped[item.zone] = [];
+      grouped[item.zone].push(item);
+    });
+
+    var hasFilter = Boolean(state.q || state.zone);
+    var zonesToShow = state.zone
+      ? ZONES.filter(function (zone) { return zone.code === state.zone; })
+      : ZONES;
+
+    var html = "";
+    var renderedGroups = 0;
+
+    zonesToShow.forEach(function (zone) {
+      var list = grouped[zone.code] || [];
+      if (hasFilter && list.length === 0) return;
+      renderedGroups += 1;
+      if (list.length === 0) {
+        html += renderEmptyGroup(zone);
+        return;
+      }
+      html +=
+        '<section class="zone-group" data-zone="' + zone.code + '">' +
+          '<div class="zone-head">' +
+            '<h2 class="zone-title">' + zone.label + "</h2>" +
+            '<span class="zone-motto">' + zone.motto + "</span>" +
+            '<span class="zone-count">' + list.length + " 座</span>" +
+          "</div>" +
+          '<div class="tomb-grid">' +
+            list.map(function (t, i) { return renderTombCard(t, i); }).join("") +
+          "</div>" +
+        "</section>";
+    });
+
+    if (renderedGroups === 0) {
+      groupsEl.innerHTML = '<p class="empty-result">没有找到符合条件的墓碑。</p>';
+      return;
+    }
+    groupsEl.innerHTML = html;
+  }
+
+  async function loadStats() {
+    try {
+      var stats = await fetchJson("/api/stats");
+      setError("stats", "");
+      renderStats(stats);
+    } catch (err) {
+      resetStatsDisplay();
+      if (err.offline) {
+        showOffline();
+      } else {
+        setError("stats", "统计信息加载失败：" + err.message);
+      }
+    }
+  }
+
+  async function loadTombs() {
+    var seq = ++requestSeq;
+    var params = new URLSearchParams();
+    if (state.q) params.set("q", state.q);
+    if (state.zone) params.set("zone", state.zone);
+    var query = params.toString();
+    var url = "/api/tombs" + (query ? "?" + query : "");
+
+    try {
+      var data = await fetchJson(url);
+      if (seq !== requestSeq) return;
+      setError("tombs", "");
+      document.getElementById("loading").hidden = true;
+      renderTombs(data.items || []);
+    } catch (err) {
+      if (seq !== requestSeq) return;
+      document.getElementById("loading").hidden = true;
+      document.getElementById("zone-groups").innerHTML = "";
+      if (err.offline) {
+        showOffline();
+      } else {
+        setError("tombs", "墓碑列表加载失败：" + err.message);
+      }
+    }
+  }
+
+  function goHome() {
+    currentTombId = null;
+    detailTomb = null;
+    setError("burial", "");
+    setError("detail", "");
+    setError("yearbook", "");
+    showView("home");
+    loadStats();
+    loadTombs();
+  }
+
+  /* ---------- 墓碑详情 ---------- */
+
+  function renderVisitLogs(logs) {
+    if (!logs || !logs.length) {
+      return '<p class="zone-empty">尚无人来扫墓，留句话吧。</p>';
+    }
+    var sorted = logs.slice().sort(function (a, b) {
+      if (a.created_at !== b.created_at) return a.created_at < b.created_at ? 1 : -1;
+      return (b.id || 0) - (a.id || 0);
+    });
+    return (
+      '<ul class="visit-list">' +
+      sorted.map(function (log) {
+        return (
+          '<li class="visit-item">' +
+            '<div class="visit-meta">' +
+              '<span class="visit-visitor">' + escapeHtml(log.visitor || "无名氏") + "</span>" +
+              '<span class="visit-time">' + escapeHtml(log.created_at || "") + "</span>" +
+            "</div>" +
+            '<p class="visit-message">' + escapeHtml(log.message || "（默默看了一眼）") + "</p>" +
+          "</li>"
+        );
+      }).join("") +
+      "</ul>"
+    );
+  }
+
+  function renderDetail(tomb) {
+    var causeZh = DEATH_CAUSES[tomb.death_cause] || tomb.death_cause || "未解之谜";
+    var epitaph = tomb.epitaph || "此处长眠一个未留下墓志铭的项目";
+    var eulogy = tomb.eulogy || "（司仪尚未为其撰写悼词）";
+    var lastWords = tomb.last_words || "（没有留下遗言）";
+    var zoneInfo = ZONES.filter(function (z) { return z.code === tomb.zone; })[0];
+    var zoneLine = tomb.zone_label || "";
+    if (zoneInfo && zoneInfo.motto) zoneLine += " · " + zoneInfo.motto;
+
+    document.getElementById("detail-content").innerHTML =
+      '<article class="detail-slab">' +
+        '<div class="detail-slab-top">' +
+          '<h3 class="detail-name">' + escapeHtml(tomb.project_name) + "</h3>" +
+          '<div class="detail-meta">' +
+            "<span>" + escapeHtml(tomb.born_at) + " — " + escapeHtml(tomb.died_at) + "</span>" +
+            "<span>存活 " + tomb.lifespan_days + " 天</span>" +
+            "<span>死因：" + escapeHtml(causeZh) + "</span>" +
+            "<span>" + escapeHtml(zoneLine) + "</span>" +
+          "</div>" +
+        "</div>" +
+        '<p class="detail-epitaph">' + escapeHtml(epitaph) + "</p>" +
+        '<div class="detail-flowers">' +
+          '<span class="detail-flower-count">🌸×<span id="detail-flower-count">' + (tomb.flowers || 0) + "</span></span>" +
+          '<button type="button" class="btn" id="btn-flower">献花 +1</button>' +
+        "</div>" +
+      "</article>" +
+      '<section class="detail-block">' +
+        '<h4 class="detail-block-title">悼词</h4>' +
+        '<p class="detail-eulogy">' + escapeHtml(eulogy) + "</p>" +
+      "</section>" +
+      '<section class="detail-block">' +
+        '<h4 class="detail-block-title">遗言</h4>' +
+        '<p class="detail-last-words">' + escapeHtml(lastWords) + "</p>" +
+      "</section>" +
+      '<section class="detail-block">' +
+        '<h4 class="detail-block-title">扫墓留言 ' +
+          '<span class="detail-visits" id="detail-visits">（已扫墓 ' + (tomb.visits || 0) + " 次）</span>" +
+        "</h4>" +
+        '<form class="visit-form" id="visit-form">' +
+          '<input type="text" id="v-visitor" maxlength="40" placeholder="昵称（默认无名氏）" autocomplete="off">' +
+          '<input type="text" id="v-message" maxlength="200" placeholder="留下一句话……" autocomplete="off">' +
+          '<button type="submit" class="btn" id="btn-visit">扫墓留言</button>' +
+        "</form>" +
+        '<div class="visit-wall" id="visit-wall">' + renderVisitLogs(tomb.visit_log) + "</div>" +
+      "</section>" +
+      '<section class="detail-danger">' +
+        '<button type="button" class="btn btn-danger" id="btn-delete">迁坟 · 删除此碑</button>' +
+        '<span class="detail-danger-hint">只从你自己的浏览器里移除，不影响别人</span>' +
+      "</section>";
+  }
+
+  async function loadDetail(id) {
+    try {
+      var tomb = await fetchJson("/api/tombs/" + id);
+      if (currentView !== "detail" || currentTombId !== id) return;
+      setError("detail", "");
+      detailTomb = tomb;
+      renderDetail(tomb);
+    } catch (err) {
+      if (currentView !== "detail" || currentTombId !== id) return;
+      document.getElementById("detail-content").innerHTML = "";
+      if (err.offline) {
+        showOffline();
+      } else {
+        setError("detail", "墓碑详情加载失败：" + err.message);
+      }
+    }
+  }
+
+  function openDetail(id) {
+    currentTombId = id;
+    detailTomb = null;
+    setError("detail", "");
+    showView("detail");
+    document.getElementById("detail-content").innerHTML =
+      '<p class="loading">正在清扫墓碑……</p>';
+    loadDetail(id);
+  }
+
+  async function deleteCurrent() {
+    if (!currentTombId) return;
+    var name = detailTomb && detailTomb.project_name ? detailTomb.project_name : "这块碑";
+    if (!window.confirm("确定要迁走「" + name + "」吗？这条记录会被删除，无法恢复。")) return;
+    var btn = document.getElementById("btn-delete");
+    if (btn) btn.disabled = true;
+    try {
+      await deleteJson("/api/tombs/" + currentTombId);
+      setError("detail", "");
+      currentTombId = null;
+      detailTomb = null;
+      showView("home");
+      await Promise.all([loadStats(), loadTombs()]);
+    } catch (err) {
+      if (err.offline) { showOffline(); }
+      else { setError("detail", "删除失败：" + err.message); }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function flowerCurrent() {
+    if (!currentTombId) return;
+    var btn = document.getElementById("btn-flower");
+    if (btn) btn.disabled = true;
+    try {
+      var data = await postJson("/api/tombs/" + currentTombId + "/flower");
+      setError("detail", "");
+      if (detailTomb) detailTomb.flowers = data.flowers;
+      var countEl = document.getElementById("detail-flower-count");
+      if (countEl) countEl.textContent = data.flowers;
+    } catch (err) {
+      if (err.offline) {
+        showOffline();
+      } else {
+        setError("detail", "献花失败：" + err.message);
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function submitVisit() {
+    if (!currentTombId) return;
+    var visitorEl = document.getElementById("v-visitor");
+    var messageEl = document.getElementById("v-message");
+    var btn = document.getElementById("btn-visit");
+    var message = (messageEl.value || "").trim();
+    if (!message) {
+      setError("detail", "请先写下留言内容");
+      messageEl.focus();
+      return;
+    }
+    var visitor = (visitorEl.value || "").trim() || "无名氏";
+    if (btn) btn.disabled = true;
+    try {
+      var logs = await postJson("/api/tombs/" + currentTombId + "/visit", {
+        visitor: visitor,
+        message: message
+      });
+      setError("detail", "");
+      messageEl.value = "";
+      document.getElementById("visit-wall").innerHTML = renderVisitLogs(logs);
+      if (detailTomb) detailTomb.visits = (detailTomb.visits || 0) + 1;
+      var visitsEl = document.getElementById("detail-visits");
+      if (visitsEl && detailTomb) {
+        visitsEl.textContent = "（已扫墓 " + detailTomb.visits + " 次）";
+      }
+    } catch (err) {
+      if (err.offline) {
+        showOffline();
+      } else {
+        setError("detail", "留言失败：" + err.message);
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  /* ---------- 下葬视图 ---------- */
+
+  function todayStr() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  function setDefaultDates() {
+    var today = todayStr();
+    document.getElementById("f-born-at").value = today;
+    document.getElementById("f-died-at").value = today;
+  }
+
+  function populateCauses() {
+    var select = document.getElementById("f-death-cause");
+    var html = "";
+    Object.keys(DEATH_CAUSES).forEach(function (code) {
+      html += '<option value="' + code + '">' + escapeHtml(DEATH_CAUSES[code]) + "</option>";
+    });
+    select.innerHTML = html;
+    select.value = "UNKNOWN";
+  }
+
+  function openBurial() {
+    setError("burial", "");
+    showView("burial");
+  }
+
+  function collectBurialForm() {
+    return {
+      project_name: document.getElementById("f-project-name").value.trim(),
+      tech: document.getElementById("f-tech").value.trim(),
+      born_at: document.getElementById("f-born-at").value,
+      died_at: document.getElementById("f-died-at").value,
+      death_cause: document.getElementById("f-death-cause").value,
+      death_note: document.getElementById("f-death-note").value.trim(),
+      last_words: document.getElementById("f-last-words-input").value.trim()
+    };
+  }
+
+  async function requestEulogy() {
+    var form = collectBurialForm();
+    if (!form.project_name) {
+      setError("burial", "请先填写项目名");
+      document.getElementById("f-project-name").focus();
+      return;
+    }
+    var btn = document.getElementById("btn-eulogy");
+    btn.disabled = true;
+    btn.textContent = "司仪正在斟酌……";
+    try {
+      var data = await postJson("/api/eulogy", form);
+      setError("burial", "");
+      document.getElementById("d-epitaph").value = data.epitaph || "";
+      document.getElementById("d-eulogy").value = data.eulogy || "";
+      document.getElementById("d-last-words").value = data.last_words || "";
+      var badge = document.getElementById("source-badge");
+      badge.textContent = data.source === "ai" ? "AI 代笔" : "本地代笔";
+      badge.hidden = false;
+      // 死因为未解之谜时，采纳司仪的推测
+      if (form.death_cause === "UNKNOWN" && data.suggested_cause && DEATH_CAUSES[data.suggested_cause]) {
+        document.getElementById("f-death-cause").value = data.suggested_cause;
+      }
+    } catch (err) {
+      if (err.offline) {
+        showOffline();
+      } else {
+        setError("burial", "拟悼词失败：" + err.message);
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "请司仪拟悼词";
+    }
+  }
+
+  function resetBurialForm() {
+    document.getElementById("burial-form").reset();
+    document.getElementById("f-death-cause").value = "UNKNOWN";
+    setDefaultDates();
+    document.getElementById("d-epitaph").value = "";
+    document.getElementById("d-eulogy").value = "";
+    document.getElementById("d-last-words").value = "";
+    var badge = document.getElementById("source-badge");
+    badge.textContent = "";
+    badge.hidden = true;
+  }
+
+  function highlightNewTomb(id) {
+    justBuriedId = null;
+    var card = document.querySelector('.tomb[data-id="' + id + '"]');
+    if (!card) return;
+    card.classList.add("just-buried");
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(function () { card.classList.remove("just-buried"); }, 4000);
+  }
+
+  async function submitBurial() {
+    var form = collectBurialForm();
+    if (!form.project_name) {
+      setError("burial", "项目名不能为空");
+      document.getElementById("f-project-name").focus();
+      return;
+    }
+    if (!form.born_at || !form.died_at) {
+      setError("burial", "请填写生于和卒于日期");
+      return;
+    }
+    var payload = {
+      project_name: form.project_name,
+      tech: form.tech,
+      born_at: form.born_at,
+      died_at: form.died_at,
+      death_cause: form.death_cause,
+      death_note: form.death_note,
+      epitaph: document.getElementById("d-epitaph").value.trim(),
+      eulogy: document.getElementById("d-eulogy").value.trim(),
+      last_words: document.getElementById("d-last-words").value.trim() || form.last_words
+    };
+
+    var btn = document.getElementById("btn-bury");
+    btn.disabled = true;
+    btn.textContent = "正在落葬……";
+    try {
+      var created = await postJson("/api/tombs", payload);
+      setError("burial", "");
+      resetBurialForm();
+
+      // 回到首页：清空筛选条件，确保新碑可见并高亮
+      state.q = "";
+      state.zone = "";
+      document.getElementById("search-input").value = "";
+      document.querySelectorAll(".zone-btn").forEach(function (item) {
+        item.classList.toggle("active", !item.getAttribute("data-zone"));
+      });
+      justBuriedId = created.id;
+      currentTombId = null;
+      detailTomb = null;
+      setError("detail", "");
+      showView("home");
+      await Promise.all([loadStats(), loadTombs()]);
+      highlightNewTomb(created.id);
+    } catch (err) {
+      if (err.offline) {
+        showOffline();
+      } else {
+        setError("burial", "下葬失败：" + err.message);
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "确认下葬";
+    }
+  }
+
+  /* ---------- 墓园年鉴 ---------- */
+
+  function renderRankList(list) {
+    if (!list || !list.length) {
+      return '<p class="zone-empty">暂无记录</p>';
+    }
+    return (
+      '<ol class="rank-list">' +
+      list.map(function (tomb, index) {
+        return (
+          '<li class="rank-item" data-id="' + tomb.id + '" tabindex="0" role="button">' +
+            '<span class="rank-no">' + String(index + 1).padStart(2, "0") + "</span>" +
+            '<span class="rank-name">' + escapeHtml(tomb.project_name) + "</span>" +
+            '<span class="rank-days">' + tomb.lifespan_days + " 天</span>" +
+          "</li>"
+        );
+      }).join("") +
+      "</ol>"
+    );
+  }
+
+  function renderYearbook(stats, items) {
+    var total = stats.total || 0;
+    var ranking = stats.cause_ranking || [];
+    var maxCount = 0;
+    ranking.forEach(function (row) {
+      if (row.count > maxCount) maxCount = row.count;
+    });
+
+    var chartHtml = ranking.length
+      ? ranking.map(function (row) {
+          var barWidth = maxCount ? (row.count / maxCount) * 100 : 0;
+          var percent = total ? ((row.count / total) * 100).toFixed(1) : "0.0";
+          return (
+            '<div class="cause-row">' +
+              '<span class="cause-name">' + escapeHtml(row.label || row.cause) + "</span>" +
+              '<div class="cause-track"><div class="cause-bar" style="width:' + barWidth.toFixed(1) + '%"></div></div>' +
+              '<span class="cause-value">' + row.count + " 座 · " + percent + "%</span>" +
+            "</div>"
+          );
+        }).join("")
+      : '<p class="zone-empty">暂无死因数据</p>';
+
+    var longest = stats.longest;
+    var longestCell = longest
+      ? escapeHtml(longest.project_name) + "（" + longest.lifespan_days + " 天）"
+      : "暂无";
+
+    var top3 = items.slice().sort(function (a, b) {
+      if (b.lifespan_days !== a.lifespan_days) return b.lifespan_days - a.lifespan_days;
+      return a.id - b.id;
+    }).slice(0, 3);
+
+    document.getElementById("yearbook-content").innerHTML =
+      '<p class="yearbook-summary">今年一共损失了 ' + total + " 个未完成的项目</p>" +
+      '<div class="yearbook-overview">' +
+        '<div class="overview-cell"><span class="overview-num">' + total + '</span><span class="overview-label">座坟</span></div>' +
+        '<div class="overview-cell"><span class="overview-num">' + formatAvg(stats.avg_lifespan) + '</span><span class="overview-label">平均寿命（天）</span></div>' +
+        '<div class="overview-cell"><span class="overview-num overview-num-small">' + longestCell + '</span><span class="overview-label">最长寿</span></div>' +
+        '<div class="overview-cell"><span class="overview-num">' + (stats.total_flowers || 0) + '</span><span class="overview-label">累计献花</span></div>' +
+      "</div>" +
+      '<section class="yearbook-section">' +
+        '<h3 class="yearbook-title">死因排行榜</h3>' +
+        '<div class="cause-chart">' + chartHtml + "</div>" +
+      "</section>" +
+      '<div class="yearbook-columns">' +
+        '<section class="yearbook-section">' +
+          '<h3 class="yearbook-title">最短命 TOP10</h3>' +
+          renderRankList(stats.shortest_top10 || []) +
+        "</section>" +
+        '<section class="yearbook-section">' +
+          '<h3 class="yearbook-title">最长寿 TOP3</h3>' +
+          renderRankList(top3) +
+        "</section>" +
+      "</div>";
+  }
+
+  async function loadYearbook() {
+    var content = document.getElementById("yearbook-content");
+    content.innerHTML = '<p class="loading">正在翻阅墓园档案……</p>';
+    setError("yearbook", "");
+    try {
+      var results = await Promise.all([
+        fetchJson("/api/stats"),
+        fetchJson("/api/tombs")
+      ]);
+      if (currentView !== "yearbook") return;
+      renderYearbook(results[0], results[1].items || []);
+    } catch (err) {
+      if (currentView !== "yearbook") return;
+      content.innerHTML = "";
+      if (err.offline) {
+        showOffline();
+      } else {
+        setError("yearbook", "年鉴加载失败：" + err.message);
+      }
+    }
+  }
+
+  function openYearbook() {
+    setError("yearbook", "");
+    showView("yearbook");
+    loadYearbook();
+  }
+
+  /* ---------- 事件绑定 ---------- */
+
+  function bindEvents() {
+    var searchInput = document.getElementById("search-input");
+    var searchForm = document.getElementById("search-form");
+
+    searchInput.addEventListener("input", function () {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        state.q = searchInput.value.trim();
+        loadTombs();
+      }, 300);
+    });
+
+    searchForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      clearTimeout(searchTimer);
+      state.q = searchInput.value.trim();
+      loadTombs();
+    });
+
+    document.getElementById("zone-filters").addEventListener("click", function (event) {
+      var btn = event.target.closest(".zone-btn");
+      if (!btn) return;
+      document.querySelectorAll(".zone-btn").forEach(function (item) {
+        item.classList.remove("active");
+      });
+      btn.classList.add("active");
+      state.zone = btn.getAttribute("data-zone") || "";
+      loadTombs();
+    });
+
+    var groupsEl = document.getElementById("zone-groups");
+    groupsEl.addEventListener("click", function (event) {
+      var card = event.target.closest(".tomb");
+      if (!card) return;
+      openDetail(Number(card.getAttribute("data-id")));
+    });
+    groupsEl.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      var card = event.target.closest(".tomb");
+      if (!card) return;
+      event.preventDefault();
+      openDetail(Number(card.getAttribute("data-id")));
+    });
+
+    document.getElementById("site-name").addEventListener("click", goHome);
+    document.querySelectorAll("[data-back-home]").forEach(function (btn) {
+      btn.addEventListener("click", goHome);
+    });
+
+    var detailEl = document.getElementById("detail-content");
+    detailEl.addEventListener("click", function (event) {
+      if (event.target.closest("#btn-flower")) flowerCurrent();
+      if (event.target.closest("#btn-delete")) deleteCurrent();
+    });
+    detailEl.addEventListener("submit", function (event) {
+      if (event.target && event.target.id === "visit-form") {
+        event.preventDefault();
+        submitVisit();
+      }
+    });
+
+    document.getElementById("fab-bury").addEventListener("click", openBurial);
+    document.getElementById("btn-eulogy").addEventListener("click", requestEulogy);
+  /* ---------- 从文件夹批量导入（纯前端扫描，不上传） ---------- */
+  var importItems = [];
+  var TECH_BY_EXT = {
+    cpp: "C++", cc: "C++", cxx: "C++", h: "C++", hpp: "C++", c: "C",
+    py: "Python", java: "Java", go: "Go", js: "JavaScript", jsx: "JavaScript",
+    ts: "TypeScript", tsx: "TypeScript", html: "HTML", css: "CSS", scss: "CSS",
+    sql: "MySQL", cs: "C#", rs: "Rust", php: "PHP", kt: "Kotlin", swift: "Swift",
+    sh: "Shell", bat: "Batch", ps1: "PowerShell"
+  };
+
+  function guessTech(exts) {
+    var list = [];
+    Object.keys(exts).forEach(function (e) {
+      var name = TECH_BY_EXT[e];
+      if (!name) return;
+      var hit = null;
+      for (var i = 0; i < list.length; i++) { if (list[i].name === name) hit = list[i]; }
+      if (hit) hit.n += exts[e]; else list.push({ name: name, n: exts[e] });
+    });
+    list.sort(function (a, b) { return b.n - a.n; });
+    return list.slice(0, 2).map(function (x) { return x.name; }).join(" / ");
+  }
+
+  function importFmtDate(ts) {
+    var d = new Date(ts);
+    var m = String(d.getMonth() + 1), day = String(d.getDate());
+    return d.getFullYear() + "-" + (m.length < 2 ? "0" + m : m) + "-" + (day.length < 2 ? "0" + day : day);
+  }
+
+  function scanDir(fileList) {
+    var groups = {}, rootName = "", hasSub = false, allMin = null, allMax = null, allExts = {};
+    for (var i = 0; i < fileList.length; i++) {
+      var f = fileList[i];
+      var parts = (f.webkitRelativePath || "").split("/").filter(Boolean);
+      if (parts.length < 2) continue;
+      if (!rootName) rootName = parts[0];
+      var t = f.lastModified || Date.now();
+      if (allMin === null || t < allMin) allMin = t;
+      if (allMax === null || t > allMax) allMax = t;
+      var extMatch = /\.([A-Za-z0-9]+)$/.exec(f.name || "");
+      if (extMatch) {
+        var ex = extMatch[1].toLowerCase();
+        allExts[ex] = (allExts[ex] || 0) + 1;
+      }
+      if (parts.length < 3) continue;
+      hasSub = true;
+      var folder = parts[1];
+      if (/^\./.test(folder) || folder === "node_modules" || folder === "__pycache__") continue;
+      var g = groups[folder];
+      if (!g) g = groups[folder] = { name: folder, count: 0, min: null, max: null, exts: {} };
+      g.count += 1;
+      if (g.min === null || t < g.min) g.min = t;
+      if (g.max === null || t > g.max) g.max = t;
+      var m = /\.([A-Za-z0-9]+)$/.exec(f.name || "");
+      if (m) { var e = m[1].toLowerCase(); g.exts[e] = (g.exts[e] || 0) + 1; }
+    }
+    var items = [];
+    if (hasSub) {
+      Object.keys(groups).forEach(function (k) {
+        var g = groups[k];
+        items.push({
+          name: g.name, tech: guessTech(g.exts) || "不知名的技术栈",
+          born_at: importFmtDate(g.min), died_at: importFmtDate(g.max),
+          lifespan_days: Math.max(1, Math.round((g.max - g.min) / 86400000)),
+          count: g.count, checked: true
+        });
+      });
+      items.sort(function (a, b) { return b.lifespan_days - a.lifespan_days; });
+    } else if (rootName && allMin !== null) {
+      items.push({
+        name: rootName, tech: guessTech(allExts) || "未知", born_at: importFmtDate(allMin), died_at: importFmtDate(allMax),
+        lifespan_days: Math.max(1, Math.round((allMax - allMin) / 86400000)),
+        count: fileList.length, checked: true
+      });
+    }
+    return items;
+  }
+
+  function updateImportButton() {
+    var n = importItems.filter(function (it) { return it.checked; }).length;
+    var btn = document.getElementById("btn-import-bury");
+    btn.textContent = n ? "批量下葬（" + n + "）" : "批量下葬";
+    btn.disabled = !n;
+  }
+
+  function renderImportList() {
+    var panel = document.getElementById("import-panel");
+    var box = document.getElementById("import-list");
+    if (!importItems.length) { panel.hidden = true; box.innerHTML = ""; return; }
+    panel.hidden = false;
+    box.innerHTML = importItems.map(function (it, i) {
+      return '<label class="import-item">' +
+        '<input type="checkbox" data-idx="' + i + '"' + (it.checked ? " checked" : "") + ">" +
+        '<span class="import-name" title="' + escapeHtml(it.name) + '">' + escapeHtml(it.name) + "</span>" +
+        '<span class="import-days">' + it.lifespan_days + " 天</span>" +
+        '<span class="import-tech">' + escapeHtml(it.tech) + "</span>" +
+        "</label>";
+    }).join("");
+    updateImportButton();
+  }
+
+  async function buryImported() {
+    var picked = importItems.filter(function (it) { return it.checked; });
+    if (!picked.length) return;
+    var btn = document.getElementById("btn-import-bury");
+    var status = document.getElementById("import-status");
+    btn.disabled = true;
+    setError("burial", "");
+    var done = 0;
+    try {
+      for (var i = 0; i < picked.length; i++) {
+        var it = picked[i];
+        status.textContent = "正在下葬 " + (i + 1) + " / " + picked.length + "……";
+        var base = {
+          project_name: it.name, tech: it.tech,
+          born_at: it.born_at || it.died_at,
+          died_at: it.died_at || it.born_at,
+          death_cause: "UNKNOWN",
+          death_note: "从本地文件夹扫描导入，共 " + it.count + " 个文件",
+          last_words: ""
+        };
+        var eu = await postJson("/api/eulogy", base);
+        base.epitaph = eu.epitaph || "";
+        base.eulogy = eu.eulogy || "";
+        base.last_words = eu.last_words || "";
+        await postJson("/api/tombs", base);
+        done += 1;
+      }
+      status.textContent = "已下葬 " + done + " 个项目";
+      importItems = [];
+      renderImportList();
+      state.q = "";
+      state.zone = "";
+      document.getElementById("search-input").value = "";
+      document.querySelectorAll(".zone-btn").forEach(function (b) {
+        b.classList.toggle("active", !b.getAttribute("data-zone"));
+      });
+      showView("home");
+      await Promise.all([loadStats(), loadTombs()]);
+    } catch (err) {
+      setError("burial", "批量下葬失败：" + err.message);
+    } finally {
+      btn.disabled = false;
+      updateImportButton();
+    }
+  }
+
+    document.getElementById("btn-bury").addEventListener("click", submitBurial);
+  document.getElementById("btn-import-bury").addEventListener("click", buryImported);
+  document.getElementById("btn-pick-dir").addEventListener("click", function () {
+    document.getElementById("dir-input").click();
+  });
+  document.getElementById("dir-input").addEventListener("change", function (e) {
+    var files = e.target.files;
+    if (files && files.length) {
+      importItems = scanDir(files);
+      document.getElementById("import-status").textContent = importItems.length
+        ? "扫出 " + importItems.length + " 个项目，勾选后点批量下葬"
+        : "没扫到子文件夹，换个装着项目的上级目录试试";
+      renderImportList();
+    }
+    e.target.value = "";
+  });
+  document.getElementById("import-list").addEventListener("change", function (e) {
+    var idx = e.target.getAttribute("data-idx");
+    if (idx === null) return;
+    importItems[Number(idx)].checked = e.target.checked;
+    updateImportButton();
+  });
+  document.getElementById("import-all").addEventListener("change", function (e) {
+    importItems.forEach(function (it) { it.checked = e.target.checked; });
+    renderImportList();
+  });
+
+
+    document.getElementById("btn-yearbook").addEventListener("click", openYearbook);
+    var yearbookEl = document.getElementById("yearbook-content");
+    yearbookEl.addEventListener("click", function (event) {
+      var item = event.target.closest(".rank-item");
+      if (!item) return;
+      openDetail(Number(item.getAttribute("data-id")));
+    });
+    yearbookEl.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      var item = event.target.closest(".rank-item");
+      if (!item) return;
+      event.preventDefault();
+      openDetail(Number(item.getAttribute("data-id")));
+    });
+
+    document.getElementById("offline-guide").addEventListener("click", function (event) {
+      var btn = event.target.closest(".step-copy");
+      if (!btn) return;
+      var text = btn.getAttribute("data-copy") || "";
+      copyText(text).then(function (ok) {
+        btn.textContent = ok ? "已复制" : "复制失败";
+        setTimeout(function () { btn.textContent = "复制"; }, 1500);
+      });
+    });
+  }
+
+  function init() {
+    populateCauses();
+    setDefaultDates();
+    bindEvents();
+    loadStats();
+    loadTombs();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
